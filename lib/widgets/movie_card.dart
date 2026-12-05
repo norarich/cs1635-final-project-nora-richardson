@@ -6,10 +6,12 @@ import '../models/movie_model.dart';
 class MovieCard extends StatelessWidget {
   final MovieModel movie;
   final VoidCallback? onTap;
+  final String heroTag;
 
   const MovieCard({
     super.key,
     required this.movie,
+    required this.heroTag,
     this.onTap,
   });
 
@@ -23,26 +25,52 @@ class MovieCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                height: 185,
-                width: 135,
-                child: movie.posterUrl == null
-                    ? const ColoredBox(
-                        color: Colors.black26,
-                        child: Icon(Icons.movie, size: 40),
-                      )
-                    : Image.network(
-                        movie.posterUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return const ColoredBox(
+            Hero(
+              tag: heroTag,
+              flightShuttleBuilder: (
+                flightContext,
+                animation,
+                flightDirection,
+                fromHeroContext,
+                toHeroContext,
+              ) {
+                return Material(
+                  color: Colors.transparent,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: movie.posterUrl == null
+                        ? const ColoredBox(
                             color: Colors.black26,
                             child: Icon(Icons.movie, size: 40),
-                          );
-                        },
-                      ),
+                          )
+                        : Image.network(
+                            movie.posterUrl!,
+                            fit: BoxFit.cover,
+                          ),
+                  ),
+                );
+              },
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  height: 185,
+                  width: 135,
+                  child: movie.posterUrl == null
+                      ? const ColoredBox(
+                          color: Colors.black26,
+                          child: Icon(Icons.movie, size: 40),
+                        )
+                      : Image.network(
+                          movie.posterUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const ColoredBox(
+                              color: Colors.black26,
+                              child: Icon(Icons.movie, size: 40),
+                            );
+                          },
+                        ),
+                ),
               ),
             ),
             const SizedBox(height: 8),

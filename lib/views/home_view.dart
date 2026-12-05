@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../viewmodels/discover_view_model.dart';
 import '../widgets/movie_card.dart';
 import '../models/movie_model.dart';
-import '../models/movie_model.dart';
 import '../repositories/movie_repository.dart';
 import '../viewmodels/movie_details_view_model.dart';
 import 'movie_details_view.dart';
@@ -37,19 +36,34 @@ class _HomeViewState extends State<HomeView> {
     super.dispose();
   }
 
-  void _openMovieDetails(MovieModel movie) {
+  void _openMovieDetails(MovieModel movie, String heroTag) {
     final repository = context.read<MovieRepository>();
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider(
-          create: (_) => MovieDetailsViewModel(
-            repository,
-            movie.id,
-          )..loadDetails(),
-          child: MovieDetailsView(movie: movie),
-        ),
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 700),
+        reverseTransitionDuration: const Duration(milliseconds: 700),
+
+        pageBuilder: (context, animation, secondaryAnimation) {
+          return ChangeNotifierProvider(
+            create: (_) => MovieDetailsViewModel(
+              repository,
+              movie.id,
+            )..loadDetails(),
+            child: MovieDetailsView(
+              movie: movie,
+              heroTag: heroTag,
+            ),
+          );
+        },
+
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(
+            opacity: animation,
+            child: child,
+          );
+        },
       ),
     );
   }
@@ -154,11 +168,19 @@ class _HomeViewState extends State<HomeView> {
             spacing: 12,
             runSpacing: 16,
             children: viewModel.searchResults
-              .map((movie) => MovieCard(
-                  movie: movie,
-                  onTap: () => _openMovieDetails(movie),
-                )
-              ).toList(),
+              .asMap()
+              .entries
+              .map((entry) {
+            final index = entry.key;
+            final movie = entry.value;
+            final heroTag = 'search-${movie.id}-$index';
+
+            return MovieCard(
+              movie: movie,
+              heroTag: heroTag,
+              onTap: () => _openMovieDetails(movie, heroTag),
+            );
+          }).toList(),
           ),
         ],
       );
@@ -213,12 +235,16 @@ class _HomeViewState extends State<HomeView> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: movies.length,
               itemBuilder: (context, index) {
+                final movie = movies[index];
+                final heroTag = '$title-${movie.id}-$index';
+
                 return Padding(
                   padding: const EdgeInsets.only(right: 12),
                   child: MovieCard(
-                      movie: movies[index],
-                      onTap: () => _openMovieDetails(movies[index]),
-                  )
+                    movie: movie,
+                    heroTag: heroTag,
+                    onTap: () => _openMovieDetails(movie, heroTag),
+                  ),
                 );
               },
             ),

@@ -6,26 +6,43 @@ import '../viewmodels/movie_details_view_model.dart';
 
 class MovieDetailsView extends StatelessWidget {
   final MovieModel movie;
+  final String heroTag;
+
 
   const MovieDetailsView({
     super.key,
     required this.movie,
+    required this.heroTag,
   });
 
-  @override
+   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<MovieDetailsViewModel>();
+
+    // Use the movie from the previous screen immediately.
+    // Replace it with the full details once they finish loading.
     final details = viewModel.movie ?? movie;
 
     return Scaffold(
-      body: viewModel.isLoading && viewModel.movie == null
-          ? const Center(
-              child: CircularProgressIndicator(),
-            )
-          : viewModel.errorMessage != null &&
-                  viewModel.movie == null
-              ? _buildError(context, viewModel)
-              : _buildDetails(context, details),
+      body: Stack(
+        children: [
+          _buildDetails(context, details),
+
+          // Show a small loading indicator without hiding the movie.
+          if (viewModel.isLoading && viewModel.movie == null)
+            const Positioned(
+              top: 12,
+              right: 16,
+              child: SizedBox(
+                height: 22,
+                width: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -82,19 +99,23 @@ class MovieDetailsView extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: SizedBox(
-                        width: 115,
-                        height: 170,
-                        child: movie.posterUrl != null
-                            ? Image.network(
-                                movie.posterUrl!,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) =>
-                                    _posterPlaceholder(),
-                              )
-                            : _posterPlaceholder(),
+                    Hero(
+                      tag: heroTag,
+                      transitionOnUserGestures: true,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: SizedBox(
+                          width: 160,
+                          height: 240,
+                          child: movie.posterUrl != null
+                              ? Image.network(
+                                  movie.posterUrl!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) =>
+                                      _posterPlaceholder(),
+                                )
+                              : _posterPlaceholder(),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 18),
