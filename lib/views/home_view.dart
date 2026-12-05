@@ -4,6 +4,10 @@ import 'package:provider/provider.dart';
 import '../viewmodels/discover_view_model.dart';
 import '../widgets/movie_card.dart';
 import '../models/movie_model.dart';
+import '../models/movie_model.dart';
+import '../repositories/movie_repository.dart';
+import '../viewmodels/movie_details_view_model.dart';
+import 'movie_details_view.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -31,6 +35,23 @@ class _HomeViewState extends State<HomeView> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _openMovieDetails(MovieModel movie) {
+    final repository = context.read<MovieRepository>();
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider(
+          create: (_) => MovieDetailsViewModel(
+            repository,
+            movie.id,
+          )..loadDetails(),
+          child: MovieDetailsView(movie: movie),
+        ),
+      ),
+    );
   }
 
   @override
@@ -133,8 +154,11 @@ class _HomeViewState extends State<HomeView> {
             spacing: 12,
             runSpacing: 16,
             children: viewModel.searchResults
-                .map((movie) => MovieCard(movie: movie))
-                .toList(),
+              .map((movie) => MovieCard(
+                  movie: movie,
+                  onTap: () => _openMovieDetails(movie),
+                )
+              ).toList(),
           ),
         ],
       );
@@ -191,7 +215,10 @@ class _HomeViewState extends State<HomeView> {
               itemBuilder: (context, index) {
                 return Padding(
                   padding: const EdgeInsets.only(right: 12),
-                  child: MovieCard(movie: movies[index]),
+                  child: MovieCard(
+                      movie: movies[index],
+                      onTap: () => _openMovieDetails(movies[index]),
+                  )
                 );
               },
             ),

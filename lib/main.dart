@@ -11,12 +11,20 @@ void main() {
   final movieRepository = MovieRepository(apiService);
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => DiscoverViewModel(movieRepository),
+    MultiProvider(
+      providers: [
+        Provider<MovieRepository>.value(
+          value: movieRepository,
+        ),
+        ChangeNotifierProvider(
+          create: (_) => DiscoverViewModel(movieRepository),
+        ),
+      ],
       child: const CritickApp(),
     ),
   );
 }
+
 
 class CritickApp extends StatelessWidget {
   const CritickApp({super.key});

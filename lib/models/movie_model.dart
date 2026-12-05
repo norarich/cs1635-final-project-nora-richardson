@@ -6,6 +6,8 @@ class MovieModel {
   final String? backdropPath;
   final String? releaseDate;
   final double rating;
+  final List<String> genres;
+  final int? runtime;
 
   const MovieModel({
     required this.id,
@@ -15,6 +17,8 @@ class MovieModel {
     this.backdropPath,
     this.releaseDate,
     required this.rating,
+    this.genres = const [],
+    this.runtime
   });
 
   factory MovieModel.fromJson(Map<String, dynamic> json) {
@@ -26,6 +30,8 @@ class MovieModel {
       backdropPath: json['backdrop_path'] as String?,
       releaseDate: json['release_date'] as String?,
       rating: (json['vote_average'] as num?)?.toDouble() ?? 0.0,
+      genres: (json['genres'] as List<dynamic>?)?.map((genre) => genre['name'] as String).toList() ?? [],
+      runtime: json['runtime'] as int?,
     );
   }
 
