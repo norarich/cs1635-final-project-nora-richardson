@@ -21,7 +21,7 @@ class MovieCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: SizedBox(
-        width: 135,
+        width: 180,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -53,8 +53,8 @@ class MovieCard extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: SizedBox(
-                  height: 185,
-                  width: 135,
+                  height: 260,
+                  width: 180,
                   child: movie.posterUrl == null
                       ? const ColoredBox(
                           color: Colors.black26,

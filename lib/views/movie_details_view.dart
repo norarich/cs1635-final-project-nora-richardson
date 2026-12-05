@@ -105,8 +105,8 @@ class MovieDetailsView extends StatelessWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: SizedBox(
-                          width: 160,
-                          height: 240,
+                          width: 200,
+                          height: 300,
                           child: movie.posterUrl != null
                               ? Image.network(
                                   movie.posterUrl!,
