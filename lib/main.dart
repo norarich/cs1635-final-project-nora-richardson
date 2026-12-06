@@ -5,6 +5,7 @@ import 'repositories/movie_repository.dart';
 import 'services/movie_api_service.dart';
 import 'viewmodels/discover_view_model.dart';
 import 'views/home_view.dart';
+import 'viewmodels/watchlist_view_model.dart';
 
 void main() {
   final apiService = TmdbMovieApiService();
@@ -18,6 +19,9 @@ void main() {
         ),
         ChangeNotifierProvider(
           create: (_) => DiscoverViewModel(movieRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => WatchlistViewModel(),
         ),
       ],
       child: const CritickApp(),

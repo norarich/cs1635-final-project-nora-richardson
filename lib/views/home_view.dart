@@ -7,6 +7,7 @@ import '../models/movie_model.dart';
 import '../repositories/movie_repository.dart';
 import '../viewmodels/movie_details_view_model.dart';
 import 'movie_details_view.dart';
+import 'watchlist_view.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -99,6 +100,20 @@ class _HomeViewState extends State<HomeView> {
           'Critick',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          TextButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const WatchlistView(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.bookmark_outline),
+            label: const Text('Watchlist'),
+          )
+        ],
       ),
       body: SafeArea(
         child: Column(

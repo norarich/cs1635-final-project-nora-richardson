@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/movie_model.dart';
 import '../viewmodels/movie_details_view_model.dart';
+import '../widgets/watchlist_button.dart';
 
 class MovieDetailsView extends StatelessWidget {
   final MovieModel movie;
@@ -95,7 +96,7 @@ class MovieDetailsView extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: [   
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -111,8 +112,7 @@ class MovieDetailsView extends StatelessWidget {
                               ? Image.network(
                                   movie.posterUrl!,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) =>
-                                      _posterPlaceholder(),
+                                  errorBuilder: (_, _, _) => _posterPlaceholder(),
                                 )
                               : _posterPlaceholder(),
                         ),
@@ -121,32 +121,24 @@ class MovieDetailsView extends StatelessWidget {
                     const SizedBox(width: 18),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             movie.title,
                             style: Theme.of(context)
                                 .textTheme
                                 .headlineSmall
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             movie.releaseYear,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyLarge,
+                            style: Theme.of(context).textTheme.bodyLarge,
                           ),
                           const SizedBox(height: 12),
                           Row(
                             children: [
-                              const Icon(
-                                Icons.star,
-                                color: Colors.amber,
-                              ),
+                              const Icon(Icons.star, color: Colors.amber),
                               const SizedBox(width: 6),
                               Text(
                                 movie.rating.toStringAsFixed(1),
@@ -162,6 +154,10 @@ class MovieDetailsView extends StatelessWidget {
                             const SizedBox(height: 8),
                             Text('${movie.runtime} minutes'),
                           ],
+                          const SizedBox(height: 16),
+
+                          // Add to Watchlist button
+                          WatchlistButton(movie: movie),
                         ],
                       ),
                     ),

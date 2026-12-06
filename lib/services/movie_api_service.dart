@@ -19,8 +19,8 @@ abstract class MovieApiService {
 class TmdbMovieApiService implements MovieApiService {
   static const String _baseUrl = 'https://api.themoviedb.org/3';
 
-  static const String _token = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIzNGE3NzgxYjA4ZmM4ODE4MzYyYjYzZWU2YzU0ZTM2YiIsIm5iZiI6MTc5NjQxMTE5My43OTUsInN1YiI6IjZiMTMwZjM5YjNjYTM0ZWUyZDRkM2Q5YyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.I3owhYdva7_IJSTMLCe1z8kqGLCwYUqeku2j3ILggOs';
-
+  static const String _token =
+    String.fromEnvironment('TMDB_READ_ACCESS_TOKEN');
 
   final http.Client _client;
 
