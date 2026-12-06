@@ -97,10 +97,17 @@ class MovieDetailsView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [   
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Hero(
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final textScale =
+                        MediaQuery.textScalerOf(context).scale(1.0);
+
+                    // Stack the poster and information on narrow screens
+                    // or when the user has enlarged their text.
+                    final useVerticalLayout =
+                        constraints.maxWidth < 500 || textScale > 1.3;
+
+                    final poster = Hero(
                       tag: heroTag,
                       transitionOnUserGestures: true,
                       child: ClipRRect(
@@ -117,51 +124,67 @@ class MovieDetailsView extends StatelessWidget {
                               : _posterPlaceholder(),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 18),
-                    Expanded(
-                      child: Column(
+                    );
+
+                    final movieInfo = Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          movie.title,
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          movie.releaseYear,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            const Icon(Icons.star, color: Colors.amber),
+                            const SizedBox(width: 6),
+                            Text(
+                              movie.rating.toStringAsFixed(1),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const Text(' / 10'),
+                          ],
+                        ),
+                        if (movie.runtime != null) ...[
+                          const SizedBox(height: 8),
+                          Text('${movie.runtime} minutes'),
+                        ],
+                        const SizedBox(height: 16),
+                        WatchlistButton(movie: movie),
+                      ],
+                    );
+
+                    if (useVerticalLayout) {
+                      return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            movie.title,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            movie.releaseYear,
-                            style: Theme.of(context).textTheme.bodyLarge,
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              const Icon(Icons.star, color: Colors.amber),
-                              const SizedBox(width: 6),
-                              Text(
-                                movie.rating.toStringAsFixed(1),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              const Text(' / 10'),
-                            ],
-                          ),
-                          if (movie.runtime != null) ...[
-                            const SizedBox(height: 8),
-                            Text('${movie.runtime} minutes'),
-                          ],
-                          const SizedBox(height: 16),
-
-                          // Add to Watchlist button
-                          WatchlistButton(movie: movie),
+                          Center(child: poster),
+                          const SizedBox(height: 24),
+                          movieInfo,
                         ],
-                      ),
-                    ),
-                  ],
+                      );
+                    }
+
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        poster,
+                        const SizedBox(width: 18),
+                        Expanded(child: movieInfo),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 28),
 

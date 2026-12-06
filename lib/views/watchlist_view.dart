@@ -34,68 +34,93 @@ class WatchlistView extends StatelessWidget {
       return _buildEmptyState(context);
     }
 
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+
+    final crossAxisCount = textScale > 1.3 ? 1 : 2;
+
+    final mainAxisExtent = crossAxisCount == 1
+        ? 360.0 + ((textScale - 1.3) * 80)
+        : null;
+
+    final cardAspectRatio = 0.50 / textScale;
+
     return GridView.builder(
       padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 20,
-        childAspectRatio: 0.54,
+      physics: const AlwaysScrollableScrollPhysics(),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: textScale > 1.3 ? 12 : 20,
+        mainAxisExtent: mainAxisExtent,
+        childAspectRatio: cardAspectRatio,
       ),
       itemCount: viewModel.movies.length,
       itemBuilder: (context, index) {
         final movie = viewModel.movies[index];
         final heroTag = 'watchlist-${movie.id}';
 
-        return MovieCard(
-          movie: movie,
-          heroTag: heroTag,
-          onTap: () => _openMovieDetails(
-            context,
-            movie,
-            heroTag,
+        return Center(
+          child: MovieCard(
+            movie: movie,
+            heroTag: heroTag,
+            onTap: () => _openMovieDetails(
+              context,
+              movie,
+              heroTag,
+            ),
           ),
         );
       },
     );
   }
 
+  
   Widget _buildEmptyState(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.bookmark_border,
-              size: 80,
-              color: Colors.grey,
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Your watchlist is empty',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Movies you want to watch will appear here. '
-              'Explore Critick and add something to your list!',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Colors.grey,
-                  ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.movie),
-              label: const Text('Discover Movies'),
-            ),
-          ],
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: MediaQuery.sizeOf(context).height -
+              MediaQuery.paddingOf(context).vertical -
+              kToolbarHeight,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.bookmark_border,
+                size: 80,
+                color: Colors.grey,
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Nothing on your watchlist yet',
+                style: Theme.of(context)
+                    .textTheme
+                    .headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                "Found something interesting? Add it to your "
+                "watchlist and it'll be waiting here.",
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Colors.grey,
+                    ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.movie),
+                label: const Text('Discover Movies'),
+              ),
+            ],
+          ),
         ),
       ),
     );

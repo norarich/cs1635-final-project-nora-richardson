@@ -101,18 +101,40 @@ class _HomeViewState extends State<HomeView> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
-          TextButton.icon(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const WatchlistView(),
-                ),
+          Builder(
+            builder: (context) {
+              final textScale =
+                  MediaQuery.textScalerOf(context).scale(1.0);
+
+              if (textScale > 1.3) {
+                return IconButton(
+                  tooltip: 'My Watchlist',
+                  icon: const Icon(Icons.bookmark_outline),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const WatchlistView(),
+                      ),
+                    );
+                  },
+                );
+              }
+
+              return TextButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const WatchlistView(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.bookmark_outline),
+                label: const Text('Watchlist'),
               );
             },
-            icon: const Icon(Icons.bookmark_outline),
-            label: const Text('Watchlist'),
-          )
+          ),
         ],
       ),
       body: SafeArea(
@@ -161,18 +183,41 @@ class _HomeViewState extends State<HomeView> {
     if (viewModel.errorMessage != null &&
         viewModel.trendingMovies.isEmpty &&
         viewModel.popularMovies.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(viewModel.errorMessage!),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: viewModel.loadMovies,
-              child: const Text('Try Again'),
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      size: 56,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      viewModel.errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                    const SizedBox(height: 20),
+                    ElevatedButton.icon(
+                      onPressed: viewModel.loadMovies,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Try Again'),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ],
-        ),
+          );
+        },
       );
     }
 
@@ -254,66 +299,94 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
+
   Widget _buildCategoryTabs() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: List.generate(_categories.length, (index) {
-          final isSelected = _selectedCategory == index;
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: List.generate(_categories.length, (index) {
+            final isSelected = _selectedCategory == index;
 
-          return Expanded(
-            child: InkWell(
-              onTap: () => _changeCategory(index),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Column(
-                  children: [
-                    Text(
-                      _categories[index],
-                      style: TextStyle(
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                        color: isSelected
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.onSurface,
+            return Padding(
+              padding: const EdgeInsets.only(right: 24),
+              child: InkWell(
+                onTap: () => _changeCategory(index),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 12,
+                    horizontal: 4,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _categories[index],
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: isSelected
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.onSurface,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? Theme.of(context).colorScheme.primary
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(4),
+                      const SizedBox(height: 8),
+                      Container(
+                        height: 3,
+                        width: 48,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? Theme.of(context).colorScheme.primary
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        }),
+            );
+          }),
+        ),
       ),
     );
   }
+
+
+  
   
   Widget _buildCategoryPage(
-  String title,
-  List<MovieModel> movies,
+    String title,
+    List<MovieModel> movies,
   ) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+
+    final crossAxisCount = textScale > 1.3 ? 1 : 2;
+
+    // Use a fixed height for large-text cards to avoid excess whitespace.
+    final mainAxisExtent = crossAxisCount == 1
+        ? 360.0 + ((textScale - 1.3) * 80)
+        : null;
+
+    final cardAspectRatio = 0.52 / textScale;
+
     return RefreshIndicator(
       onRefresh: context.read<DiscoverViewModel>().loadMovies,
       child: GridView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         itemCount: movies.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: crossAxisCount,
           crossAxisSpacing: 12,
-          mainAxisSpacing: 20,
-          childAspectRatio: 0.48,
+          mainAxisSpacing: textScale > 1.3 ? 12 : 20,
+          mainAxisExtent: mainAxisExtent,
+          childAspectRatio: cardAspectRatio,
         ),
         itemBuilder: (context, index) {
           final movie = movies[index];
