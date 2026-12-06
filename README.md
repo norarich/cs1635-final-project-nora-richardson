@@ -62,9 +62,9 @@ API requests are handled through a dedicated `TmdbMovieApiService`, which commun
     +-----+----------+             +--------+----------+
     |     |          |             |        |          |
     v     v          v             v        v          v
-  Home  Movie     Watchlist     Discover  Movie     Favorites
-  View  Details     View        ViewModel Details
-        View                                ViewModel
+  Home  Movie     Watchlist     Discover  Movie     Watchlist
+  View  Details     View        ViewModel Details   ViewModel
+         View                            ViewModel
           |                                 |
           +---------- Provider -------------+
                            |
