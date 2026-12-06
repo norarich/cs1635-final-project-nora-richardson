@@ -1,8 +1,29 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/movie_model.dart';
+
+// Runs in a background isolate when supported.
+List<MovieModel> _parseMovieList(String responseBody) {
+  final data = jsonDecode(responseBody) as Map<String, dynamic>;
+  final results = data['results'] as List<dynamic>;
+
+  return results
+      .map(
+        (movie) => MovieModel.fromJson(
+          movie as Map<String, dynamic>,
+        ),
+      )
+      .toList();
+}
+
+// Runs in a background isolate when supported.
+MovieModel _parseMovieDetails(String responseBody) {
+  final data = jsonDecode(responseBody) as Map<String, dynamic>;
+  return MovieModel.fromJson(data);
+}
 
 abstract class MovieApiService {
   Future<List<MovieModel>> fetchPopularMovies();
@@ -20,14 +41,14 @@ class TmdbMovieApiService implements MovieApiService {
   static const String _baseUrl = 'https://api.themoviedb.org/3';
 
   static const String _token =
-    String.fromEnvironment('TMDB_READ_ACCESS_TOKEN');
+      String.fromEnvironment('TMDB_READ_ACCESS_TOKEN');
 
   final http.Client _client;
 
   TmdbMovieApiService({http.Client? client})
       : _client = client ?? http.Client();
 
-  Future<Map<String, dynamic>> _get(String endpoint) async {
+  Future<String> _get(String endpoint) async {
     if (_token.isEmpty) {
       throw Exception('TMDB API token is missing.');
     }
@@ -46,20 +67,13 @@ class TmdbMovieApiService implements MovieApiService {
       );
     }
 
-    return jsonDecode(response.body) as Map<String, dynamic>;
+    return response.body;
   }
 
   Future<List<MovieModel>> _fetchMovieList(String endpoint) async {
-    final data = await _get(endpoint);
-    final results = data['results'] as List<dynamic>;
+    final responseBody = await _get(endpoint);
 
-    return results
-        .map(
-          (movie) => MovieModel.fromJson(
-            movie as Map<String, dynamic>,
-          ),
-        )
-        .toList();
+    return compute(_parseMovieList, responseBody);
   }
 
   @override
@@ -86,8 +100,9 @@ class TmdbMovieApiService implements MovieApiService {
 
   @override
   Future<MovieModel> fetchMovieDetails(int movieId) async {
-    final data = await _get('/movie/$movieId');
-    return MovieModel.fromJson(data);
+    final responseBody = await _get('/movie/$movieId');
+
+    return compute(_parseMovieDetails, responseBody);
   }
 
   void dispose() {
