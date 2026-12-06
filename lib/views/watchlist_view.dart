@@ -80,9 +80,11 @@ class WatchlistView extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: MediaQuery.sizeOf(context).height -
-              MediaQuery.paddingOf(context).vertical -
-              kToolbarHeight,
+          minHeight: (
+            MediaQuery.sizeOf(context).height -
+            MediaQuery.paddingOf(context).vertical -
+            kToolbarHeight
+          ).clamp(0.0, double.infinity),
         ),
         child: Padding(
           padding: const EdgeInsets.all(24),
